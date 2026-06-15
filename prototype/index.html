@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Healthcare Appointment System · Clickable Prototype</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: { 50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81' },
+          teal:  { 50:'#f0fdfa',100:'#ccfbf1',400:'#2dd4bf',500:'#14b8a6',600:'#0d9488',700:'#0f766e' },
+          ink:   { 700:'#1e293b',800:'#0f172a',900:'#020617' }
+        },
+        fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','sans-serif'] }
+      }
+    }
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Inter',sans-serif;}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:6px}
+  ::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+  .fade{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .nav-active{background:linear-gradient(90deg,rgba(99,102,241,.18),rgba(20,184,166,.08));color:#fff;border-left:3px solid #6366f1}
+  .toast-in{animation:slideup .4s cubic-bezier(.2,.8,.2,1)}
+  @keyframes slideup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  .ring-pulse{animation:ring 1.1s ease-in-out infinite}
+  @keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(20,184,166,.5)}50%{box-shadow:0 0 0 12px rgba(20,184,166,0)}}
+  .tl-line::before{content:'';position:absolute;left:19px;top:0;bottom:0;width:2px;background:linear-gradient(#e2e8f0,#e2e8f0)}
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+<!-- ================= LOGIN ================= -->
+<div id="login" class="min-h-screen flex">
+  <div class="hidden lg:flex w-1/2 bg-ink-800 relative overflow-hidden flex-col justify-between p-12 text-white">
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-brand-600/30 blur-3xl"></div>
+    <div class="absolute bottom-0 -left-20 w-96 h-96 rounded-full bg-teal-500/20 blur-3xl"></div>
+    <div class="relative z-10 flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-500 to-blue-600 grid place-items-center text-white shadow-lg"><i data-lucide="calendar-heart" class="w-6 h-6"></i></div>
+      <div class="font-extrabold text-lg leading-tight tracking-tight"><span class="text-teal-400">Healthcare</span> <span class="text-orange-400">Appointment</span> <span class="text-blue-400">System</span></div>
+    </div>
+    <div class="relative z-10">
+      <h1 class="text-4xl font-extrabold leading-tight">From <span class="text-teal-400">first click</span><br/>to <span class="text-brand-400">final invoice.</span></h1>
+      <p class="mt-4 text-slate-300 max-w-md">A multi‑tenant Healthcare CRM that tracks the full patient journey — Lead → Appointment → Visit → Billing — and maps every rupee of ad spend to realized hospital revenue.</p>
+      <div class="mt-8 grid grid-cols-3 gap-4 max-w-md">
+        <div><div class="text-2xl font-extrabold text-teal-400">360°</div><div class="text-xs text-slate-400">Patient Timeline</div></div>
+        <div><div class="text-2xl font-extrabold text-brand-400">Closed‑loop</div><div class="text-xs text-slate-400">Attribution</div></div>
+        <div><div class="text-2xl font-extrabold text-white">DPDP</div><div class="text-xs text-slate-400">Compliant</div></div>
+      </div>
+    </div>
+    <div class="relative z-10 text-xs text-slate-500">Clickable prototype · v1.0 · Not for production · Requirements freeze pending</div>
+  </div>
+
+  <div class="flex-1 flex items-center justify-center p-6 bg-white">
+    <div class="w-full max-w-md">
+      <div class="lg:hidden flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-blue-600 grid place-items-center text-white"><i data-lucide="calendar-heart" class="w-5 h-5"></i></div>
+        <div class="font-extrabold text-base leading-tight"><span class="text-teal-600">Healthcare</span> <span class="text-orange-500">Appointment</span> <span class="text-blue-600">System</span></div>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900">Sign in to your workspace</h2>
+      <p class="text-slate-500 mt-1 text-sm">Select a role to explore that persona's experience.</p>
+
+      <div class="mt-6 space-y-3">
+        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Choose persona</label>
+        <div id="roleGrid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="mt-5 space-y-3">
+        <div><input value="demo.user@hospital.in" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:ring-2 focus:ring-brand-500 outline-none" /></div>
+        <div class="relative"><input type="password" value="••••••••••" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:ring-2 focus:ring-brand-500 outline-none" /></div>
+        <div class="flex items-center justify-between text-xs text-slate-500"><label class="flex items-center gap-2"><input type="checkbox" checked class="rounded"/> Remember device</label><span class="flex items-center gap-1 text-teal-600"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> MFA enabled</span></div>
+      </div>
+
+      <button onclick="login()" class="mt-6 w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg transition shadow-lg shadow-brand-600/20 flex items-center justify-center gap-2">
+        Enter workspace <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+      <p class="text-center text-xs text-slate-400 mt-4">Selected role determines the modules, dashboards & permissions you see.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div id="app" class="hidden min-h-screen">
+  <div class="flex">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-ink-800 text-slate-300 min-h-screen sticky top-0 hidden md:flex flex-col">
+      <div class="px-4 h-16 flex items-center gap-2.5 border-b border-white/5">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-teal-500 to-blue-600 grid place-items-center text-white shrink-0"><i data-lucide="calendar-heart" class="w-5 h-5"></i></div>
+        <div class="min-w-0 leading-tight">
+          <div class="font-extrabold text-[12px] tracking-tight"><span class="text-teal-400">Healthcare</span> <span class="text-orange-400">Appointment</span> <span class="text-blue-400">System</span></div>
+          <div class="text-[10px] text-slate-400 truncate mt-0.5" id="tenantName">Apollo Care Group</div>
+        </div>
+      </div>
+      <nav id="navMenu" class="flex-1 py-3 overflow-y-auto text-sm"></nav>
+      <div class="p-3 border-t border-white/5">
+        <div class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 cursor-pointer" onclick="logout()">
+          <div id="navAvatar" class="w-8 h-8 rounded-full bg-brand-600 grid place-items-center text-white text-xs font-bold">RM</div>
+          <div class="flex-1 min-w-0"><div id="navUserName" class="text-white text-xs font-semibold truncate">Demo User</div><div id="navRoleName" class="text-[10px] text-slate-400 truncate">Relationship Manager</div></div>
+          <i data-lucide="log-out" class="w-4 h-4 text-slate-400"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex-1 min-w-0">
+      <!-- Topbar -->
+      <header class="h-16 bg-white border-b border-slate-200 sticky top-0 z-30 flex items-center gap-4 px-5">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input placeholder="Search patients, leads, invoices, campaigns…" class="w-full pl-9 pr-4 py-2 rounded-lg bg-slate-100 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <button onclick="simulateCall()" class="hidden sm:flex items-center gap-2 text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-2 rounded-lg transition">
+          <i data-lucide="phone-incoming" class="w-4 h-4"></i> Simulate inbound call
+        </button>
+        <div class="relative">
+          <button onclick="toggleNotif()" class="relative p-2 rounded-lg hover:bg-slate-100"><i data-lucide="bell" class="w-5 h-5 text-slate-600"></i><span class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full"></span></button>
+          <div id="notifPanel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-slate-200 p-2 z-50"></div>
+        </div>
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div id="topAvatar" class="w-8 h-8 rounded-full bg-brand-600 grid place-items-center text-white text-xs font-bold">RM</div>
+          <div class="hidden lg:block"><div id="topUser" class="text-xs font-semibold leading-tight">Demo User</div><div id="topRole" class="text-[10px] text-slate-500">Relationship Manager</div></div>
+        </div>
+      </header>
+
+      <!-- Page content -->
+      <main id="view" class="p-5 max-w-[1400px] mx-auto"></main>
+    </div>
+  </div>
+</div>
+
+<!-- toast + modal mounts -->
+<div id="toasts" class="fixed bottom-5 right-5 z-[60] space-y-2"></div>
+<div id="modalMount"></div>
+
+<script>
+/* ============================ DATA ============================ */
+const ROLES = {
+  super:    {name:'Super Admin',        sub:'SaaS Platform Operator', av:'SA', color:'bg-rose-600',   tier:'platform'},
+  exec:     {name:'Hospital Owner',     sub:'Executive Leadership',   av:'EX', color:'bg-amber-600',  tier:'tenant'},
+  admin:    {name:'Tenant Admin',       sub:'Hospital Administrator', av:'TA', color:'bg-violet-600', tier:'tenant'},
+  ops:      {name:'Ops Manager',        sub:'Call‑Center Manager',    av:'OM', color:'bg-sky-600',    tier:'tenant'},
+  marketing:{name:'Marketing Manager',  sub:'Growth & Campaigns',     av:'MK', color:'bg-teal-600',   tier:'tenant'},
+  rm:       {name:'Relationship Mgr',   sub:'Front‑Office Agent',     av:'RM', color:'bg-brand-600',  tier:'tenant'},
+  physician:{name:'Physician',          sub:'Consultant / Surgeon',   av:'DR', color:'bg-emerald-600',tier:'tenant'},
+  billing:  {name:'Billing / Finance',  sub:'Revenue & TPA',          av:'BL', color:'bg-fuchsia-600',tier:'tenant'}
+};
+
+// nav item: [id, label, icon]
+const NAV = {
+  super: [
+    ['platform','Platform Overview','layout-dashboard'],
+    ['tenants','Tenant Manager','building-2'],
+    ['plans','Plans & Billing','credit-card'],
+    ['gusage','Global Usage','activity'],
+    ['flags','Feature Flags','toggle-right'],
+    ['paudit','Audit & Compliance','shield'],
+  ],
+  exec: [
+    ['exec','Executive Dashboard','layout-dashboard'],
+    ['roi','Marketing ROI','trending-up'],
+    ['attribution','Revenue Attribution','git-merge'],
+    ['reports','Reports','bar-chart-3'],
+    ['cohort','Cohorts & LTV','users'],
+  ],
+  admin: [
+    ['exec','Dashboard','layout-dashboard'],
+    ['leads','Leads','inbox'],
+    ['settings','Tenant Settings','settings'],
+    ['users','Users & Roles','users'],
+    ['integrations','Integrations','plug'],
+    ['automation','Automation','workflow'],
+    ['consent','Consent & Compliance','shield-check'],
+    ['audit','Audit Log','scroll-text'],
+  ],
+  ops: [
+    ['exec','Ops Dashboard','layout-dashboard'],
+    ['leads','Lead Queues','inbox'],
+    ['calls','Call Console','phone'],
+    ['agents','Agent Performance','gauge'],
+    ['automation','Automation','workflow'],
+    ['reports','Reports','bar-chart-3'],
+  ],
+  marketing: [
+    ['roi','Marketing ROI','trending-up'],
+    ['campaigns','Campaigns','megaphone'],
+    ['attribution','Attribution','git-merge'],
+    ['cohort','Cohorts & LTV','users'],
+    ['leads','Leads by Source','inbox'],
+  ],
+  rm: [
+    ['workspace','My Workspace','layout-dashboard'],
+    ['leads','My Leads','inbox'],
+    ['timeline','Patient 360°','user-round'],
+    ['calls','Call Console','phone'],
+    ['appointments','Appointments','calendar'],
+    ['tasks','My Tasks','check-square'],
+  ],
+  physician: [
+    ['docboard','My Schedule','calendar'],
+    ['mypatients','My Patients','user-round'],
+    ['reports','Conversion','bar-chart-3'],
+  ],
+  billing: [
+    ['billing','Billing Reconciliation','receipt'],
+    ['tpa','TPA / Cashless','file-check'],
+    ['ar','AR Aging','wallet'],
+    ['attribution','Revenue Attribution','git-merge'],
+  ]
+};
+
+const LEADS = [
+  {id:'L-2041',name:'Rajesh Kumar',phone:'+91 98•••• ••21',src:'Google Ads',camp:'Knee_Surgery_Hyd',stage:'New',type:'New',score:88,rm:'Priya S',value:'₹3.5L',dept:'Orthopaedics'},
+  {id:'L-2039',name:'Sunita Reddy',phone:'+91 90•••• ••07',src:'Meta',camp:'Hip_Replace_Blr',stage:'Connected',type:'New',score:74,rm:'Priya S',value:'₹2.8L',dept:'Orthopaedics'},
+  {id:'L-2034',name:'Mohammed Iqbal',phone:'+91 99•••• ••55',src:'Organic',camp:'—',stage:'Appointment',type:'Repeat',score:91,rm:'Arjun M',value:'₹1.2L',dept:'Cardiology'},
+  {id:'L-2030',name:'Lakshmi Nair',phone:'+91 81•••• ••12',src:'Referral',camp:'Dr_Mehta_Ref',stage:'Visit',type:'Repeat',score:69,rm:'Priya S',value:'₹95K',dept:'ENT'},
+  {id:'L-2025',name:'Vikram Singh',phone:'+91 97•••• ••88',src:'Walk‑In',camp:'—',stage:'Billed',type:'New',score:60,rm:'Arjun M',value:'₹4.1L',dept:'Cardiology'},
+  {id:'L-2018',name:'Anita Desai',phone:'+91 95•••• ••33',src:'WhatsApp',camp:'Cardio_Check_Mub',stage:'Connected',type:'New',score:82,rm:'Neha K',value:'₹1.7L',dept:'Cardiology'},
+  {id:'L-2011',name:'Suresh Babu',phone:'+91 90•••• ••44',src:'Google Ads',camp:'Knee_Surgery_Hyd',stage:'Appointment',type:'New',score:77,rm:'Neha K',value:'₹3.2L',dept:'Orthopaedics'},
+];
+const STAGES = ['New','Connected','Appointment','Visit','Billed'];
+const stageColor = {New:'bg-slate-100 text-slate-600',Connected:'bg-sky-100 text-sky-700',Appointment:'bg-violet-100 text-violet-700',Visit:'bg-amber-100 text-amber-700',Billed:'bg-emerald-100 text-emerald-700'};
+
+const TENANTS = [
+  {name:'Apollo Care Group',plan:'Enterprise',branches:7,seats:142,status:'Active',mrr:'₹4.2L',usage:86},
+  {name:'Sunrise Multispeciality',plan:'Growth',branches:3,seats:48,status:'Active',mrr:'₹1.1L',usage:64},
+  {name:'Medanta Clinics',plan:'Enterprise',branches:12,seats:210,status:'Active',mrr:'₹6.8L',usage:91},
+  {name:'CityCare Hospitals',plan:'Growth',branches:2,seats:31,status:'Trial',mrr:'₹0',usage:22},
+  {name:'Lotus Womens Hospital',plan:'Starter',branches:1,seats:12,status:'Active',mrr:'₹35K',usage:48},
+  {name:'Prime Ortho Center',plan:'Growth',branches:2,seats:26,status:'Suspended',mrr:'₹0',usage:5},
+];
+
+let STATE = { role:'rm' };
+
+/* ============================ HELPERS ============================ */
+const $ = s => document.querySelector(s);
+const icons = () => lucide.createIcons();
+
+function card(inner, cls=''){return `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm ${cls}">${inner}</div>`;}
+function kpi(label,val,delta,icon,tone='brand'){
+  const up = delta && delta.startsWith('+');
+  return `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="text-xs font-medium text-slate-500">${label}</div>
+        <div class="text-2xl font-extrabold text-slate-900 mt-1">${val}</div>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-${tone}-50 grid place-items-center"><i data-lucide="${icon}" class="w-5 h-5 text-${tone}-600"></i></div>
+    </div>
+    ${delta?`<div class="mt-3 text-xs font-semibold ${up?'text-emerald-600':'text-rose-600'} flex items-center gap-1"><i data-lucide="${up?'trending-up':'trending-down'}" class="w-3.5 h-3.5"></i>${delta}<span class="text-slate-400 font-normal">vs last month</span></div>`:''}
+  </div>`;
+}
+function pageHead(title,sub,actions=''){
+  return `<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div><h1 class="text-2xl font-extrabold text-slate-900">${title}</h1><p class="text-sm text-slate-500 mt-0.5">${sub}</p></div>
+    <div class="flex items-center gap-2">${actions}</div>
+  </div>`;
+}
+function badge(t,c){return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${c}">${t}</span>`;}
+function btn(label,icon,opts=''){return `<button ${opts} class="inline-flex items-center gap-2 text-sm font-semibold px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition shadow-sm shadow-brand-600/20"><i data-lucide="${icon}" class="w-4 h-4"></i>${label}</button>`;}
+function btnGhost(label,icon,opts=''){return `<button ${opts} class="inline-flex items-center gap-2 text-sm font-semibold px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition"><i data-lucide="${icon}" class="w-4 h-4"></i>${label}</button>`;}
+
+function toast(title,msg,icon='check-circle',tone='teal'){
+  const id='t'+Date.now();
+  const el=document.createElement('div');
+  el.id=id; el.className=`toast-in bg-white border-l-4 border-${tone}-500 shadow-2xl rounded-lg p-4 w-80 flex gap-3`;
+  el.innerHTML=`<i data-lucide="${icon}" class="w-5 h-5 text-${tone}-600 mt-0.5"></i><div class="flex-1"><div class="font-semibold text-sm text-slate-800">${title}</div><div class="text-xs text-slate-500 mt-0.5">${msg}</div></div><button onclick="document.getElementById('${id}').remove()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>`;
+  $('#toasts').appendChild(el); icons();
+  setTimeout(()=>{const n=document.getElementById(id); if(n) n.remove();},5200);
+}
+function modal(html){ $('#modalMount').innerHTML=`<div class="fixed inset-0 z-[55] bg-ink-900/50 backdrop-blur-sm grid place-items-center p-4 fade" onclick="if(event.target===this)closeModal()">${html}</div>`; icons(); }
+function closeModal(){ $('#modalMount').innerHTML=''; }
+
+/* ============================ AUTH ============================ */
+function renderRoleGrid(){
+  $('#roleGrid').innerHTML = Object.entries(ROLES).map(([k,r])=>`
+    <button onclick="pickRole('${k}')" data-role="${k}" class="role-btn text-left px-3 py-2.5 rounded-lg border ${k===STATE.role?'border-brand-500 bg-brand-50 ring-2 ring-brand-200':'border-slate-200 hover:border-slate-300'} transition">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-md ${r.color} grid place-items-center text-white text-[10px] font-bold">${r.av}</div>
+        <div class="min-w-0"><div class="text-xs font-bold text-slate-800 truncate">${r.name}</div><div class="text-[10px] text-slate-500 truncate">${r.sub}</div></div>
+      </div>
+    </button>`).join('');
+  icons();
+}
+function pickRole(k){ STATE.role=k; renderRoleGrid(); }
+function login(){
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  buildShell();
+  const first = NAV[STATE.role][0][0];
+  go(first);
+}
+function logout(){ $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
+
+function buildShell(){
+  const r = ROLES[STATE.role];
+  $('#navAvatar').className=`w-8 h-8 rounded-full ${r.color} grid place-items-center text-white text-xs font-bold`;
+  $('#topAvatar').className=`w-8 h-8 rounded-full ${r.color} grid place-items-center text-white text-xs font-bold`;
+  $('#navAvatar').textContent=r.av; $('#topAvatar').textContent=r.av;
+  $('#navUserName').textContent='Demo · '+r.name; $('#topUser').textContent=r.name;
+  $('#navRoleName').textContent=r.sub; $('#topRole').textContent=r.sub;
+  $('#tenantName').textContent = r.tier==='platform' ? 'Platform Operator' : 'Apollo Care Group';
+  $('#navMenu').innerHTML = NAV[STATE.role].map(([id,label,ic])=>`
+    <a onclick="go('${id}')" data-nav="${id}" class="nav-link flex items-center gap-3 px-5 py-2.5 cursor-pointer hover:bg-white/5 transition border-l-3 border-transparent">
+      <i data-lucide="${ic}" class="w-[18px] h-[18px]"></i><span>${label}</span>
+    </a>`).join('');
+  icons();
+}
+
+function go(id){
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('nav-active'));
+  const active=document.querySelector(`[data-nav="${id}"]`); if(active) active.classList.add('nav-active');
+  const fn = VIEWS[id] || (()=>`<div class="text-slate-500">Screen "<b>${id}</b>" — prototype placeholder.</div>`);
+  $('#view').innerHTML = `<div class="fade">${fn()}</div>`;
+  icons();
+  if(CHARTS[id]) setTimeout(CHARTS[id],40);
+}
+
+/* ============================ NOTIFICATIONS ============================ */
+function toggleNotif(){
+  const p=$('#notifPanel'); p.classList.toggle('hidden');
+  p.innerHTML=`<div class="px-3 py-2 text-xs font-bold text-slate-500 uppercase">Notifications</div>
+  ${[['phone-incoming','teal','New inbound call — Rajesh Kumar','Screen‑pop ready · 12s ago'],
+     ['alarm-clock','rose','SLA breach: 3 leads unactioned','Queue: Cardiology · 4m ago'],
+     ['receipt','emerald','HIS invoice synced ₹4.1L','Vikram Singh → Knee_Surgery_Hyd · 9m'],
+     ['user-plus','brand','Repeat patient detected','Mohammed Iqbal re‑engaged · 22m']]
+    .map(([i,c,t,s])=>`<div class="flex gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-50 cursor-pointer"><div class="w-8 h-8 rounded-lg bg-${c}-50 grid place-items-center shrink-0"><i data-lucide="${i}" class="w-4 h-4 text-${c}-600"></i></div><div><div class="text-xs font-semibold text-slate-800">${t}</div><div class="text-[11px] text-slate-500">${s}</div></div></div>`).join('')}`;
+  icons();
+}
+
+/* ============================ SIMULATED CALL → SCREEN POP ============================ */
+function simulateCall(){
+  modal(`<div class="bg-white rounded-2xl w-full max-w-sm p-6 text-center" onclick="event.stopPropagation()">
+    <div class="w-20 h-20 mx-auto rounded-full bg-teal-50 grid place-items-center ring-pulse"><i data-lucide="phone-incoming" class="w-9 h-9 text-teal-600"></i></div>
+    <div class="mt-4 text-xs font-semibold text-teal-600 uppercase tracking-wide">Incoming call · Tata Smartflo</div>
+    <div class="text-xl font-extrabold text-slate-900 mt-1">+91 98•••• ••21</div>
+    <div class="mt-3 inline-flex items-center gap-2 bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-semibold"><i data-lucide="history" class="w-3.5 h-3.5"></i> Match found — Repeat patient: Rajesh Kumar</div>
+    <p class="text-xs text-slate-500 mt-3">Deterministic key match on phone number. No duplicate lead will be created — the existing 360° timeline will open.</p>
+    <div class="flex gap-2 mt-5">
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-lg bg-rose-50 text-rose-600 font-semibold text-sm flex items-center justify-center gap-2"><i data-lucide="phone-off" class="w-4 h-4"></i>Decline</button>
+      <button onclick="answerCall()" class="flex-1 py-2.5 rounded-lg bg-teal-600 text-white font-semibold text-sm flex items-center justify-center gap-2"><i data-lucide="phone-call" class="w-4 h-4"></i>Answer & Pop</button>
+    </div>
+  </div>`);
+}
+function answerCall(){ closeModal(); if(STATE.role==='rm'){go('timeline');} else {buildShell();} toast('Screen‑pop opened','Rajesh Kumar · 360° timeline loaded in <1s','phone-call','teal'); setTimeout(callBar,300); }
+function callBar(){
+  const el=document.createElement('div'); el.id='callbar';
+  el.className='fixed bottom-5 left-1/2 -translate-x-1/2 z-[58] bg-ink-800 text-white rounded-2xl shadow-2xl px-5 py-3 flex items-center gap-4 toast-in';
+  el.innerHTML=`<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-teal-400 rounded-full animate-pulse"></span><span class="text-sm font-semibold">Rajesh Kumar</span><span id="ctimer" class="text-xs text-slate-400 tabular-nums">00:03</span></div>
+  <div class="flex items-center gap-1">
+    <button class="p-2 rounded-lg hover:bg-white/10"><i data-lucide="mic" class="w-4 h-4"></i></button>
+    <button class="p-2 rounded-lg hover:bg-white/10"><i data-lucide="pause" class="w-4 h-4"></i></button>
+    <button class="p-2 rounded-lg hover:bg-white/10"><i data-lucide="users" class="w-4 h-4"></i></button>
+  </div>
+  <button onclick="endCall()" class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-sm font-semibold flex items-center gap-2"><i data-lucide="phone-off" class="w-4 h-4"></i>End</button>`;
+  document.body.appendChild(el); icons();
+  let s=3; el._t=setInterval(()=>{s++;const m=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');const t=document.getElementById('ctimer'); if(t)t.textContent=`${m}:${ss}`;},1000);
+}
+function endCall(){ const el=document.getElementById('callbar'); if(el){clearInterval(el._t); el.remove();} dispositionModal(); }
+function dispositionModal(){
+  modal(`<div class="bg-white rounded-2xl w-full max-w-md p-6" onclick="event.stopPropagation()">
+    <div class="flex items-center gap-2 text-rose-600 mb-1"><i data-lucide="lock" class="w-4 h-4"></i><span class="text-xs font-bold uppercase tracking-wide">Mandatory disposition</span></div>
+    <h3 class="text-lg font-extrabold text-slate-900">Tag this call before continuing</h3>
+    <p class="text-xs text-slate-500 mt-1">The interface is locked until a call outcome is selected. This instantly updates the master lead status.</p>
+    <div class="grid grid-cols-2 gap-2 mt-4" id="dispGrid">
+      ${['Interested','Call Back','Busy / No Answer','Appointment Booked','Not Interested','Wrong Number'].map(d=>`<button onclick="pickDisp(this,'${d}')" class="disp px-3 py-2.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:border-brand-400 hover:bg-brand-50 transition text-left">${d}</button>`).join('')}
+    </div>
+    <textarea placeholder="Add call notes (appended to timeline)…" class="w-full mt-3 px-3 py-2 rounded-lg border border-slate-200 text-sm h-20 outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+    <button onclick="saveDisp()" id="dispSave" disabled class="mt-3 w-full py-2.5 rounded-lg bg-slate-200 text-slate-400 font-semibold text-sm cursor-not-allowed">Select an outcome to save</button>
+  </div>`);
+}
+let _disp=null;
+function pickDisp(el,d){ _disp=d; document.querySelectorAll('.disp').forEach(b=>b.classList.remove('border-brand-500','bg-brand-50','ring-2','ring-brand-200')); el.classList.add('border-brand-500','bg-brand-50','ring-2','ring-brand-200'); const s=$('#dispSave'); s.disabled=false; s.className='mt-3 w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm'; s.textContent='Save disposition & update lead'; }
+function saveDisp(){ closeModal(); toast('Call logged','Disposition: '+_disp+' · recording + transcript attached to timeline','check-circle','teal'); }
+
+/* ============================ VIEWS ============================ */
+const VIEWS = {};
+
+/* ---- RM Workspace ---- */
+VIEWS.workspace = () => `
+  ${pageHead('My Workspace','Good morning, Priya — here is your day at a glance.', btn('Log activity','plus'))}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    ${kpi('My open leads','34','+12%','inbox','brand')}
+    ${kpi('Follow‑ups due today','9','','alarm-clock','amber')}
+    ${kpi('Connected this week','58','+8%','phone-call','teal')}
+    ${kpi('Revenue attributed','₹18.4L','+24%','indian-rupee','emerald')}
+  </div>
+  <div class="grid lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2">${card(`
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800">Priority leads (AI‑scored)</h3>${badge('Smart routing on','bg-teal-50 text-teal-700')}</div>
+      <div class="divide-y divide-slate-100">
+        ${LEADS.slice(0,5).map(l=>`<div onclick="go('timeline')" class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 cursor-pointer">
+          <div class="w-9 h-9 rounded-full bg-slate-100 grid place-items-center text-xs font-bold text-slate-600">${l.name.split(' ').map(x=>x[0]).join('')}</div>
+          <div class="flex-1 min-w-0"><div class="text-sm font-semibold text-slate-800 flex items-center gap-2">${l.name} ${l.type==='Repeat'?badge('Repeat','bg-amber-100 text-amber-700'):badge('New','bg-slate-100 text-slate-600')}</div><div class="text-xs text-slate-500">${l.src} · ${l.dept} · ${l.value} potential</div></div>
+          <div class="text-right"><div class="text-xs font-bold ${l.score>80?'text-emerald-600':l.score>70?'text-amber-600':'text-slate-500'}">${l.score}</div><div class="text-[10px] text-slate-400">score</div></div>
+          ${badge(l.stage,stageColor[l.stage])}
+          <button onclick="event.stopPropagation();simulateCall()" class="p-2 rounded-lg bg-teal-50 text-teal-600 hover:bg-teal-100"><i data-lucide="phone" class="w-4 h-4"></i></button>
+        </div>`).join('')}
+      </div>`)}
+    </div>
+    <div>${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Today's funnel</h3><canvas id="rmFunnel" height="220"></canvas></div>`)}
+      <div class="mt-4">${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-1">SLA health</h3><p class="text-xs text-slate-500 mb-3">First‑response within 5 min</p>
+        <div class="flex items-end gap-1.5 h-16">${[80,92,75,88,95,70,84].map(v=>`<div class="flex-1 rounded-t ${v>=85?'bg-teal-500':v>=75?'bg-amber-400':'bg-rose-400'}" style="height:${v}%"></div>`).join('')}</div>
+        <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>Mon</span><span>Sun</span></div></div>`)}</div>
+    </div>
+  </div>`;
+
+/* ---- Leads (Kanban + table) ---- */
+VIEWS.leads = () => `
+  ${pageHead('Lead Management','Omnichannel queue · deterministic dedup · New vs Repeat tagging', `${btnGhost('Filters','sliders-horizontal')} ${btnGhost('Import','upload')} ${btn('New lead','plus')}`)}
+  <div class="flex items-center gap-2 mb-4">
+    <div class="bg-white border border-slate-200 rounded-lg p-1 flex text-sm">
+      <button onclick="leadView('board',this)" class="lv px-3 py-1.5 rounded-md bg-brand-600 text-white font-semibold">Board</button>
+      <button onclick="leadView('list',this)" class="lv px-3 py-1.5 rounded-md text-slate-600 font-semibold">List</button>
+    </div>
+    <div class="text-xs text-slate-500">${LEADS.length} leads · 2 flagged as possible duplicates</div>
+  </div>
+  <div id="leadArea"></div>`;
+function leadView(v,el){
+  document.querySelectorAll('.lv').forEach(b=>{b.className='lv px-3 py-1.5 rounded-md text-slate-600 font-semibold';});
+  el.className='lv px-3 py-1.5 rounded-md bg-brand-600 text-white font-semibold';
+  const a=$('#leadArea');
+  if(v==='board'){
+    a.innerHTML=`<div class="grid grid-cols-2 lg:grid-cols-5 gap-3">${STAGES.map(s=>{
+      const items=LEADS.filter(l=>l.stage===s);
+      return `<div class="bg-slate-50 rounded-xl p-2.5 min-h-[120px]">
+        <div class="flex items-center justify-between px-1 mb-2"><span class="text-xs font-bold text-slate-700">${s}</span><span class="text-[10px] font-bold text-slate-400 bg-white px-1.5 rounded">${items.length}</span></div>
+        ${items.map(l=>`<div onclick="go('timeline')" class="bg-white rounded-lg border border-slate-200 p-3 mb-2 cursor-pointer hover:shadow-md transition">
+          <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-800">${l.name}</span>${l.type==='Repeat'?badge('R','bg-amber-100 text-amber-700'):badge('N','bg-slate-100 text-slate-500')}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${l.src} · ${l.dept}</div>
+          <div class="flex items-center justify-between mt-2"><span class="text-xs font-bold text-emerald-600">${l.value}</span><div class="flex items-center gap-1 text-[10px] text-slate-400"><i data-lucide="zap" class="w-3 h-3"></i>${l.score}</div></div>
+        </div>`).join('')}
+      </div>`;}).join('')}</div>`;
+  } else {
+    a.innerHTML=card(`<div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+        ${['Lead','Phone','Source / Campaign','Dept','Stage','Type','Score','RM','Value',''].map(h=>`<th class="px-4 py-3 font-semibold">${h}</th>`).join('')}
+      </tr></thead><tbody class="divide-y divide-slate-100">
+      ${LEADS.map(l=>`<tr class="hover:bg-slate-50 cursor-pointer" onclick="go('timeline')">
+        <td class="px-4 py-3 font-semibold text-slate-800">${l.id}<div class="text-xs text-slate-500 font-normal">${l.name}</div></td>
+        <td class="px-4 py-3 text-slate-500"><span class="inline-flex items-center gap-1"><i data-lucide="eye-off" class="w-3 h-3"></i>${l.phone}</span></td>
+        <td class="px-4 py-3"><div class="text-slate-700">${l.src}</div><div class="text-xs text-slate-400">${l.camp}</div></td>
+        <td class="px-4 py-3 text-slate-600">${l.dept}</td>
+        <td class="px-4 py-3">${badge(l.stage,stageColor[l.stage])}</td>
+        <td class="px-4 py-3">${l.type==='Repeat'?badge('Repeat','bg-amber-100 text-amber-700'):badge('New','bg-slate-100 text-slate-600')}</td>
+        <td class="px-4 py-3 font-bold ${l.score>80?'text-emerald-600':'text-slate-600'}">${l.score}</td>
+        <td class="px-4 py-3 text-slate-600">${l.rm}</td>
+        <td class="px-4 py-3 font-bold text-emerald-600">${l.value}</td>
+        <td class="px-4 py-3"><button onclick="event.stopPropagation();simulateCall()" class="p-1.5 rounded-md bg-teal-50 text-teal-600"><i data-lucide="phone" class="w-4 h-4"></i></button></td>
+      </tr>`).join('')}
+      </tbody></table></div>`);
+  }
+  icons();
+}
+
+/* ---- Patient 360 Timeline (hero) ---- */
+VIEWS.timeline = () => {
+  const tl=[
+    ['target','brand','Lead created','Google Ads · Knee_Surgery_Hyd · kw: "knee replacement cost hyderabad"','12 May, 10:24'],
+    ['phone-incoming','teal','Inbound call · 4m 12s','Agent: Priya S · Outcome: Interested · ▶ recording','12 May, 10:25'],
+    ['message-circle','emerald','WhatsApp sent','Estimate + Dr. Mehta profile · Delivered, Read','12 May, 10:40'],
+    ['calendar-check','violet','Appointment booked','Dr. Mehta · 18 May 11:00 · Ortho OPD · Branch: Jubilee Hills','14 May, 16:02'],
+    ['bell','amber','Reminder sent (24h + 2h)','WhatsApp + SMS · both delivered','17 May'],
+    ['log-in','sky','Facility check‑in','UHID APL‑55821 created in HIS','18 May, 10:52'],
+    ['stethoscope','emerald','Consultation completed','Surgery advised · TKR left knee','18 May, 11:30'],
+    ['receipt','rose','Invoice generated (HIS)','₹3,50,000 · Inpatient · auto‑mapped to Google Ads','22 May, 18:14'],
+  ];
+  return `
+  <button onclick="go('leads')" class="text-sm text-slate-500 hover:text-slate-700 flex items-center gap-1 mb-3"><i data-lucide="arrow-left" class="w-4 h-4"></i>Back to leads</button>
+  <div class="grid lg:grid-cols-3 gap-4">
+    <!-- patient header + facts -->
+    <div class="space-y-4">
+      ${card(`<div class="p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500 to-teal-500 grid place-items-center text-white text-lg font-extrabold">RK</div>
+          <div><div class="text-lg font-extrabold text-slate-900">Rajesh Kumar</div><div class="text-xs text-slate-500">UHID APL‑55821 · 47 / M</div></div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-3">${badge('Repeat patient','bg-amber-100 text-amber-700')}${badge('High‑Value','bg-fuchsia-100 text-fuchsia-700')}${badge('Lead score 88','bg-emerald-100 text-emerald-700')}</div>
+        <div class="grid grid-cols-2 gap-3 mt-4 text-center">
+          <div class="bg-slate-50 rounded-xl py-2"><div class="text-lg font-extrabold text-slate-900">₹6.9L</div><div class="text-[10px] text-slate-500">Lifetime value</div></div>
+          <div class="bg-slate-50 rounded-xl py-2"><div class="text-lg font-extrabold text-slate-900">4</div><div class="text-[10px] text-slate-500">Visits</div></div>
+        </div>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex items-center justify-between"><span class="text-slate-500 flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5"></i>Phone</span><span class="font-medium flex items-center gap-1 text-slate-700"><i data-lucide="eye-off" class="w-3 h-3"></i>+91 98•••• ••21</span></div>
+          <div class="flex items-center justify-between"><span class="text-slate-500 flex items-center gap-1.5"><i data-lucide="user-cog" class="w-3.5 h-3.5"></i>Assigned RM</span><span class="font-medium text-slate-700">Priya S</span></div>
+          <div class="flex items-center justify-between"><span class="text-slate-500 flex items-center gap-1.5"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i>First touch</span><span class="font-medium text-slate-700">Google Ads</span></div>
+        </div>
+      </div>`)}
+      ${card(`<div class="p-5">
+        <h4 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-teal-600"></i>Consent & channels</h4>
+        ${[['WhatsApp','Opt‑in','emerald'],['SMS (Promo)','Opt‑in','emerald'],['Voice','Opt‑in','emerald'],['Email','No consent','slate']].map(([c,s,t])=>`<div class="flex items-center justify-between py-1.5 text-sm"><span class="text-slate-600">${c}</span>${badge(s,`bg-${t}-100 text-${t}-700`)}</div>`).join('')}
+        <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="info" class="w-3 h-3"></i>Sends auto‑blocked where consent/DND fails (DPDP/DLT).</div>
+      </div>`)}
+      ${card(`<div class="p-5"><h4 class="font-bold text-slate-800 text-sm mb-3">Quick actions</h4><div class="grid grid-cols-2 gap-2">
+        <button onclick="simulateCall()" class="px-2 py-2 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold flex items-center justify-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i>Call</button>
+        <button onclick="toast('Template sent','WhatsApp utility template queued (consent OK)','message-circle')" class="px-2 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold flex items-center justify-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>WhatsApp</button>
+        <button onclick="toast('Appointment','Booking drawer opened','calendar')" class="px-2 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold flex items-center justify-center gap-1"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>Book</button>
+        <button onclick="toast('Follow‑up set','Task created · due tomorrow 10:00','check-square')" class="px-2 py-2 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold flex items-center justify-center gap-1"><i data-lucide="bell-plus" class="w-3.5 h-3.5"></i>Follow‑up</button>
+      </div></div>`)}
+    </div>
+    <!-- unified chronological timeline -->
+    <div class="lg:col-span-2">${card(`
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div><h3 class="font-extrabold text-slate-900">Unified Patient Timeline</h3><p class="text-xs text-slate-500">360° · acquisition → call → chat → appointment → visit → billing · one window, no tab switching</p></div>
+        <div class="flex gap-1">${badge('All','bg-brand-600 text-white')}${badge('Calls','bg-slate-100 text-slate-600')}${badge('Billing','bg-slate-100 text-slate-600')}</div>
+      </div>
+      <div class="p-5 relative tl-line">
+        ${tl.map(([i,c,t,s,d])=>`<div class="relative pl-12 pb-5 last:pb-0">
+          <div class="absolute left-0 w-10 h-10 rounded-full bg-${c}-50 border-2 border-white shadow grid place-items-center"><i data-lucide="${i}" class="w-4 h-4 text-${c}-600"></i></div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3 hover:shadow-sm transition">
+            <div class="flex items-center justify-between"><span class="text-sm font-bold text-slate-800">${t}</span><span class="text-[11px] text-slate-400">${d}</span></div>
+            <div class="text-xs text-slate-500 mt-0.5">${s}</div>
+          </div>
+        </div>`).join('')}
+      </div>`)}
+    </div>
+  </div>`;
+};
+
+/* ---- Executive / Ops dashboard ---- */
+VIEWS.exec = () => `
+  ${pageHead(STATE.role==='ops'?'Operations Dashboard':STATE.role==='admin'?'Tenant Dashboard':'Executive Dashboard','Apollo Care Group · 7 branches · June 2026', `${btnGhost('This month','calendar')} ${btnGhost('Export','download')}`)}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    ${kpi('Total leads (MTD)','3,418','+14%','inbox','brand')}
+    ${kpi('Realized revenue','₹2.41 Cr','+19%','indian-rupee','emerald')}
+    ${kpi('Lead→Bill conversion','8.7%','+1.4pp','git-merge','teal')}
+    ${kpi('Blended ROAS','6.2×','+0.8×','trending-up','amber')}
+  </div>
+  <div class="grid lg:grid-cols-3 gap-4 mb-4">
+    <div class="lg:col-span-2">${card(`<div class="p-5"><div class="flex items-center justify-between mb-3"><h3 class="font-bold text-slate-800">Revenue vs ad spend</h3>${badge('Closed‑loop','bg-teal-50 text-teal-700')}</div><canvas id="revLine" height="120"></canvas></div>`)}</div>
+    <div>${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Leads by source</h3><canvas id="srcDonut" height="200"></canvas></div>`)}</div>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-4">
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Conversion funnel</h3><canvas id="funnelBar" height="160"></canvas></div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Revenue by department</h3><canvas id="deptBar" height="160"></canvas></div>`)}
+  </div>`;
+VIEWS.docboard = VIEWS.exec; VIEWS.mypatients = VIEWS.leads;
+
+/* ---- Marketing ROI ---- */
+VIEWS.roi = () => `
+  ${pageHead('Marketing ROI Dashboard','Spend mapped to realized HIS billing — not just lead counts', `${btnGhost('Attribution: U‑shaped','git-merge')} ${btnGhost('Export','download')}`)}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    ${kpi('Total ad spend','₹12.0L','','wallet','brand')}
+    ${kpi('Attributed revenue','₹60.0L','+22%','indian-rupee','emerald')}
+    ${kpi('Blended ROAS','5.0×','+0.6×','trending-up','teal')}
+    ${kpi('Cost per acquisition','₹2,940','-11%','target','amber')}
+  </div>
+  ${card(`<div class="p-5"><div class="flex items-center justify-between mb-3"><h3 class="font-bold text-slate-800">Campaign performance</h3>${badge('Realized revenue basis','bg-emerald-50 text-emerald-700')}</div>
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-100">${['Campaign','Channel','Cost','Leads','Patients','Revenue','ROI','ROAS'].map(h=>`<th class="px-3 py-2 font-semibold">${h}</th>`).join('')}</tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    ${[['Knee_Surgery_Hyd','Google Ads','₹50,000','120','11','₹3,50,000','+600%','7.0×','emerald'],
+       ['Hip_Replace_Blr','Meta','₹40,000','85','6','₹1,60,000','+300%','4.0×','teal'],
+       ['Cardio_Check_Mub','Google Ads','₹30,000','210','9','₹90,000','+200%','3.0×','amber'],
+       ['Dental_Annual_Hyd','WhatsApp','₹12,000','64','14','₹1,40,000','+1067%','11.7×','emerald'],
+       ['Brand_Search_All','Google Ads','₹18,000','98','7','₹2,10,000','+1067%','11.7×','emerald']]
+      .map(r=>`<tr class="hover:bg-slate-50">
+        <td class="px-3 py-2.5 font-semibold text-slate-800">${r[0]}</td><td class="px-3 py-2.5 text-slate-600">${r[1]}</td>
+        <td class="px-3 py-2.5 text-slate-600">${r[2]}</td><td class="px-3 py-2.5 text-slate-600">${r[3]}</td><td class="px-3 py-2.5 text-slate-600">${r[4]}</td>
+        <td class="px-3 py-2.5 font-bold text-slate-800">${r[5]}</td><td class="px-3 py-2.5">${badge(r[6],`bg-${r[8]}-100 text-${r[8]}-700`)}</td><td class="px-3 py-2.5 font-bold text-${r[8]}-600">${r[7]}</td>
+      </tr>`).join('')}
+    </tbody></table></div></div>`)}
+  <div class="grid lg:grid-cols-2 gap-4 mt-4">
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Spend → Revenue by channel</h3><canvas id="roiBar" height="160"></canvas></div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-1">AI growth insight</h3><div class="mt-2 p-4 rounded-xl bg-gradient-to-br from-brand-50 to-teal-50 border border-brand-100">
+      <div class="flex items-center gap-2 text-brand-700 text-xs font-bold mb-2"><i data-lucide="sparkles" class="w-4 h-4"></i>Generated insight</div>
+      <p class="text-sm text-slate-700 leading-relaxed">"<b>Google Ads</b> drove <b>65%</b> of net realized revenue this month at a 7× ROAS, while <b>WhatsApp retention</b> campaigns delivered the highest efficiency (11.7× ROAS) on repeat patients. Recommend reallocating <b>₹40k</b> from <b>Cardio_Check_Mub</b> (3× ROAS) toward dental retention."</p>
+      <div class="text-[11px] text-slate-400 mt-2">Only aggregated, de‑identified metrics sent to the LLM.</div>
+    </div></div>`)}
+  </div>`;
+VIEWS.campaigns = VIEWS.roi;
+
+/* ---- Attribution ---- */
+VIEWS.attribution = () => `
+  ${pageHead('Revenue Attribution','Multi‑touch models on billed revenue · configurable lookback', btnGhost('Lookback: 90 days','history'))}
+  <div class="grid lg:grid-cols-4 gap-3 mb-5">
+    ${[['First Touch','target','Awareness driver','100% → Google Ads'],['Last Touch','flag','Closure tool','100% → SMS reminder'],['U‑Shaped','git-merge','Balanced (default)','40 / 20 / 40'],['Data‑Driven','sparkles','Shapley / Markov','Algorithmic']].map((m,i)=>`
+      <button class="text-left p-4 rounded-xl border ${i===2?'border-brand-500 bg-brand-50 ring-2 ring-brand-200':'border-slate-200 bg-white hover:border-slate-300'} transition">
+        <div class="flex items-center gap-2"><i data-lucide="${m[1]}" class="w-4 h-4 text-brand-600"></i><span class="font-bold text-sm text-slate-800">${m[0]}</span></div>
+        <div class="text-xs text-slate-500 mt-1">${m[2]}</div><div class="text-xs font-semibold text-slate-700 mt-1">${m[3]}</div>
+      </button>`).join('')}
+  </div>
+  <div class="grid lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2">${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Credit distribution across the journey (U‑shaped)</h3>
+      <div class="flex items-center gap-2">
+        ${[['Google Ads','40%','brand'],['Organic Search','10%','slate'],['WhatsApp','10%','emerald'],['SMS Reminder','40%','teal']].map((s,i)=>`
+          <div class="flex-1"><div class="h-24 flex items-end"><div class="w-full rounded-t-lg bg-${s[2]}-500" style="height:${parseInt(s[1])*2}%"></div></div>
+          <div class="text-center mt-1"><div class="text-sm font-bold text-slate-800">${s[1]}</div><div class="text-[10px] text-slate-500">${s[0]}</div></div></div>
+          ${i<3?'<i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>':''}`).join('')}
+      </div>
+      <div class="mt-4 text-xs text-slate-500 bg-slate-50 rounded-lg p-3">Example multi‑month journey: <b>Google Ads (Discovery)</b> → Organic (Research) → WhatsApp (Nurture) → <b>SMS reminder (Conversion)</b> → ₹3.5L invoice attributed.</div>
+    </div>`)}</div>
+    <div>${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Revenue by model</h3><canvas id="attrDonut" height="200"></canvas></div>`)}</div>
+  </div>`;
+VIEWS.ar = VIEWS.attribution;
+
+/* ---- Cohorts ---- */
+VIEWS.cohort = () => {
+  const months=['Jan','Feb','Mar','Apr','May'];
+  const data=[[100,42,58,66,71],[100,38,55,61,'—'],[100,45,62,'—','—'],[100,40,'—','—','—'],[100,'—','—','—','—']];
+  const shade=v=>v==='—'?'bg-slate-50 text-slate-300':v===100?'bg-brand-600 text-white':`bg-teal-${v>60?'500 text-white':v>45?'300':'100'} ${v>60?'text-white':'text-teal-800'}`;
+  return `${pageHead('Cohort Analysis & LTV','How monthly lead cohorts convert to billing over time', btnGhost('Conversion %','percent'))}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    ${kpi('Avg patient LTV','₹84,200','+9%','gem','fuchsia')}
+    ${kpi('Repeat patient %','38%','+3pp','repeat','amber')}
+    ${kpi('LTV : CAC','4.1 : 1','+0.4','scale','emerald')}
+    ${kpi('CAC payback','7.2 mo','-0.8mo','clock','teal')}
+  </div>
+  ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-4">Cohort conversion to billing (% of cohort billed)</h3>
+    <table class="text-sm"><thead><tr><th class="text-left text-xs text-slate-500 font-semibold px-3 py-2">Cohort</th>${['M0','M+1','M+2','M+3','M+4'].map(m=>`<th class="text-xs text-slate-500 font-semibold px-3 py-2">${m}</th>`).join('')}</tr></thead>
+    <tbody>${data.map((row,i)=>`<tr><td class="px-3 py-1.5 text-sm font-semibold text-slate-700">${months[i]} '26</td>${row.map(v=>`<td class="px-1 py-1"><div class="w-16 h-10 rounded-lg grid place-items-center text-xs font-bold ${shade(v)}">${v==='—'?'—':v+'%'}</div></td>`).join('')}</tr>`).join('')}</tbody></table>
+    <p class="text-xs text-slate-500 mt-3">Surgical decisions span multiple months — e.g. <b>26%</b> of January leads only converted to procedure billing in March–May.</p>
+  </div>`)}`;
+};
+
+/* ---- Agent performance ---- */
+VIEWS.agents = () => `
+  ${pageHead('Agent Performance','Evaluated on bottom‑line conversions, not just talk time', btnGhost('Export','download'))}
+  ${card(`<div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-100">${['Agent','Calls','Talk time','Leads converted','Revenue generated','SLA','Conv %'].map(h=>`<th class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    ${[['Priya S','312','38h 12m','41','₹18.4L','96%','13.1%','emerald'],
+       ['Arjun M','288','41h 03m','33','₹14.1L','89%','11.4%','teal'],
+       ['Neha K','341','35h 47m','29','₹9.8L','82%','8.5%','amber'],
+       ['Kiran R','205','22h 18m','18','₹6.2L','78%','8.8%','amber']]
+      .map(r=>`<tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 flex items-center gap-2"><div class="w-7 h-7 rounded-full bg-${r[7]}-100 text-${r[7]}-700 grid place-items-center text-[10px] font-bold">${r[0].split(' ').map(x=>x[0]).join('')}</div><span class="font-semibold text-slate-800">${r[0]}</span></td>
+        <td class="px-4 py-3 text-slate-600">${r[1]}</td><td class="px-4 py-3 text-slate-600">${r[2]}</td><td class="px-4 py-3 text-slate-600">${r[3]}</td>
+        <td class="px-4 py-3 font-bold text-emerald-600">${r[4]}</td>
+        <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-16 h-1.5 rounded-full bg-slate-100"><div class="h-1.5 rounded-full bg-${r[7]}-500" style="width:${r[5]}"></div></div><span class="text-xs text-slate-500">${r[5]}</span></div></td>
+        <td class="px-4 py-3 font-bold text-slate-800">${r[6]}</td>
+      </tr>`).join('')}
+    </tbody></table></div>`)}`;
+VIEWS.reports = () => `
+  ${pageHead('Reports','Operational, funnel, revenue & agent reporting', `${btnGhost('Schedule','calendar-clock')} ${btnGhost('Export','download')}`)}
+  <div class="grid lg:grid-cols-2 gap-4">
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Daily lead trend</h3><canvas id="trendLine" height="140"></canvas></div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">New vs Repeat</h3><canvas id="nrDonut" height="140"></canvas></div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Conversion funnel</h3><canvas id="funnelBar2" height="160"></canvas></div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Revenue by doctor</h3><canvas id="docBar" height="160"></canvas></div>`)}
+  </div>`;
+
+/* ---- Calls console ---- */
+VIEWS.calls = () => `
+  ${pageHead('Call Console','Native Tata Smartflo · click‑to‑call · screen‑pop · mandatory disposition', btn('Simulate inbound','phone-incoming','onclick="simulateCall()"'))}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    ${kpi('Calls today','142','','phone','brand')}
+    ${kpi('Avg handle time','3m 48s','-9%','timer','teal')}
+    ${kpi('Connect rate','71%','+4pp','phone-call','emerald')}
+    ${kpi('Missed → recovered','88%','+6pp','phone-missed','amber')}
+  </div>
+  ${card(`<div class="p-5 border-b border-slate-100"><h3 class="font-bold text-slate-800">Recent calls</h3></div>
+  <div class="divide-y divide-slate-100">
+    ${[['phone-incoming','teal','Rajesh Kumar','Inbound · 4m 12s','Interested','emerald'],
+       ['phone-outgoing','sky','Sunita Reddy','Outbound · 2m 05s','Call Back','amber'],
+       ['phone-missed','rose','Anita Desai','Missed → WhatsApp sent','Auto‑recovery','brand'],
+       ['phone-incoming','teal','Mohammed Iqbal','Inbound · 6m 31s','Appointment Booked','violet']]
+      .map(r=>`<div class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50">
+        <div class="w-9 h-9 rounded-lg bg-${r[1]}-50 grid place-items-center"><i data-lucide="${r[0]}" class="w-4 h-4 text-${r[1]}-600"></i></div>
+        <div class="flex-1"><div class="text-sm font-semibold text-slate-800">${r[2]}</div><div class="text-xs text-slate-500">${r[3]}</div></div>
+        <button class="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="play-circle" class="w-5 h-5"></i></button>
+        ${badge(r[4],`bg-${r[5]}-100 text-${r[5]}-700`)}
+      </div>`).join('')}
+  </div>`)}`;
+
+/* ---- Automation ---- */
+VIEWS.automation = () => `
+  ${pageHead('Automation & Nurturing','Multi‑channel journeys · consent & DND enforced on every send', `${btnGhost('Templates','file-text')} ${btn('New journey','plus')}`)}
+  <div class="grid lg:grid-cols-3 gap-4 mb-4">
+    ${[['Missed‑Call Recovery','phone-missed','teal','Live','1,204 sent · 31% booked'],['Appointment Lifecycle','calendar-check','violet','Live','Confirm + 24h/2h reminders'],['No‑Show Recovery','user-x','amber','Live','Re‑engage + callback queue'],['Repeat Retention','repeat','emerald','Live','Annual checkup by procedure code'],['Welcome Nurture','hand','slate','Paused','3‑step WhatsApp + SMS'],['Win‑back 90d','rotate-ccw','brand','Draft','Dormant patient re‑activation']]
+      .map(j=>`<div class="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-md transition">
+        <div class="flex items-center justify-between"><div class="w-9 h-9 rounded-lg bg-${j[2]}-50 grid place-items-center"><i data-lucide="${j[1]}" class="w-4 h-4 text-${j[2]}-600"></i></div>${badge(j[3],j[3]==='Live'?'bg-emerald-100 text-emerald-700':j[3]==='Paused'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600')}</div>
+        <div class="font-bold text-slate-800 mt-3">${j[0]}</div><div class="text-xs text-slate-500 mt-1">${j[4]}</div>
+        <div class="flex items-center gap-1.5 mt-3 text-[11px] text-slate-400"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>WhatsApp<i data-lucide="mail" class="w-3.5 h-3.5 ml-1"></i>SMS</div>
+      </div>`).join('')}
+  </div>
+  ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-4">Journey builder — "Missed‑Call Recovery"</h3>
+    <div class="flex flex-wrap items-center gap-2">
+      ${[['Trigger: Missed call','zap','rose'],['Wait 2 min','clock','slate'],['Check consent','shield-check','teal'],['WhatsApp: booking link','message-circle','emerald'],['No reply 1h?','git-branch','amber'],['SMS fallback','mail','sky'],['Create callback task','check-square','brand']]
+        .map((s,i)=>`<div class="flex items-center gap-2">
+          <div class="px-3 py-2 rounded-xl bg-${s[2]}-50 border border-${s[2]}-100 text-xs font-semibold text-${s[2]}-700 flex items-center gap-1.5"><i data-lucide="${s[1]}" class="w-3.5 h-3.5"></i>${s[0]}</div>
+          ${i<6?'<i data-lucide="arrow-right" class="w-4 h-4 text-slate-300"></i>':''}</div>`).join('')}
+    </div></div>`)}`;
+
+/* ---- Appointments ---- */
+VIEWS.appointments = () => `
+  ${pageHead('Appointments','Doctor availability · reminders · no‑show recovery', `${btnGhost('Week','calendar')} ${btn('Book appointment','calendar-plus')}`)}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    ${kpi('Today','28','','calendar','brand')}
+    ${kpi('Confirmed','22','','calendar-check','emerald')}
+    ${kpi('No‑shows','3','-2','user-x','rose')}
+    ${kpi('Show‑up rate','84%','+5pp','percent','teal')}
+  </div>
+  ${card(`<div class="p-5"><div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    ${[['09:00','Dr. Mehta · Ortho','Rajesh Kumar','Confirmed','emerald'],['09:30','Dr. Rao · Cardio','Anita Desai','Confirmed','emerald'],['10:00','Dr. Mehta · Ortho','Suresh Babu','Reminder sent','violet'],['10:30','Dr. Iyer · ENT','Lakshmi Nair','Checked‑in','teal'],['11:00','Dr. Rao · Cardio','New slot','Available','slate'],['11:30','Dr. Mehta · Ortho','Vikram Singh','No‑show','rose']]
+      .map(a=>`<div class="rounded-xl border border-slate-200 p-3 hover:shadow-sm transition">
+        <div class="flex items-center justify-between"><span class="text-sm font-bold text-slate-800">${a[0]}</span>${badge(a[3],`bg-${a[4]}-100 text-${a[4]}-700`)}</div>
+        <div class="text-xs text-slate-500 mt-1">${a[1]}</div><div class="text-sm font-medium text-slate-700 mt-1">${a[2]}</div>
+      </div>`).join('')}
+  </div></div>`)}`;
+VIEWS.tasks = () => `${pageHead('My Tasks','Follow‑ups, SLA timers & callbacks',btn('Add task','plus'))}
+  ${card(`<div class="divide-y divide-slate-100">
+    ${[['Call back Sunita Reddy','Due in 25 min','rose','phone'],['Send hip‑replacement estimate','Due today 3:00','amber','file-text'],['Confirm Dr. Mehta slot','Due today 5:00','amber','calendar-check'],['Follow up post‑op — Lakshmi','Tomorrow','slate','stethoscope'],['Re‑engage no‑show Vikram','Tomorrow','slate','user-x']]
+    .map(t=>`<div class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50"><input type="checkbox" class="rounded w-4 h-4"/><div class="w-8 h-8 rounded-lg bg-${t[2]}-50 grid place-items-center"><i data-lucide="${t[3]}" class="w-4 h-4 text-${t[2]}-600"></i></div><div class="flex-1"><div class="text-sm font-semibold text-slate-800">${t[0]}</div></div>${badge(t[1],`bg-${t[2]}-100 text-${t[2]}-700`)}</div>`).join('')}
+  </div>`)}`;
+
+/* ---- Billing / TPA ---- */
+VIEWS.billing = () => `
+  ${pageHead('Billing Reconciliation','HIS invoices auto‑mapped to acquisition source (Phone → UHID → Email)', btnGhost('Sync HIS','refresh-cw'))}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    ${kpi('Invoices synced','1,284','','receipt','brand')}
+    ${kpi('Realized revenue','₹2.41 Cr','+19%','indian-rupee','emerald')}
+    ${kpi('Outstanding AR','₹18.6L','','wallet','amber')}
+    ${kpi('Unmapped (review)','7','','alert-triangle','rose')}
+  </div>
+  ${card(`<div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-100">${['Invoice','Patient / UHID','Dept · Doctor','Amount','Source mapped','Status'].map(h=>`<th class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    ${[['INV‑88421','Rajesh Kumar · APL‑55821','Ortho · Dr. Mehta','₹3,50,000','Google Ads','Paid','emerald'],
+       ['INV‑88410','Vikram Singh · APL‑55790','Cardio · Dr. Rao','₹4,10,000','Walk‑In','Paid','emerald'],
+       ['INV‑88399','Anita Desai · APL‑55772','Cardio · Dr. Rao','₹1,70,000','WhatsApp','Partial','amber'],
+       ['INV‑88388','Lakshmi Nair · APL‑55761','ENT · Dr. Iyer','₹95,000','Referral','Paid','emerald'],
+       ['INV‑88377','Unknown · APL‑55755','Ortho · Dr. Mehta','₹2,20,000','⚠ Unmapped','Review','rose']]
+      .map(r=>`<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-semibold text-slate-800">${r[0]}</td><td class="px-4 py-3 text-slate-600">${r[1]}</td><td class="px-4 py-3 text-slate-600">${r[2]}</td><td class="px-4 py-3 font-bold text-slate-800">${r[3]}</td><td class="px-4 py-3">${badge(r[4],r[4].includes('Unmapped')?'bg-rose-100 text-rose-700':'bg-slate-100 text-slate-600')}</td><td class="px-4 py-3">${badge(r[5],`bg-${r[6]}-100 text-${r[6]}-700`)}</td></tr>`).join('')}
+    </tbody></table></div>`)}`;
+VIEWS.tpa = () => `${pageHead('TPA / Cashless','Pre‑authorisation, package mapping & claim tracking',btn('New pre‑auth','plus'))}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">${kpi('Open pre‑auths','14','','file-check','brand')}${kpi('Approved','82%','+4pp','check-circle','emerald')}${kpi('Avg TAT','11h','-3h','timer','teal')}${kpi('Denied (review)','3','','x-circle','rose')}</div>
+  ${card(`<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500 border-b border-slate-100">${['Patient','Scheme','Package','Estimate','Approved','Status'].map(h=>`<th class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100">
+    ${[['Rajesh Kumar','PMJAY','TKR Knee','₹3,50,000','₹3,20,000','Approved','emerald'],['Sunita Reddy','Star Health','THR Hip','₹2,80,000','—','Query raised','amber'],['Suresh Babu','CGHS','Angiography','₹45,000','₹45,000','Approved','emerald'],['Anita Desai','ECHS','Cardio pkg','₹1,70,000','—','Denied','rose']]
+      .map(r=>`<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-semibold text-slate-800">${r[0]}</td><td class="px-4 py-3 text-slate-600">${r[1]}</td><td class="px-4 py-3 text-slate-600">${r[2]}</td><td class="px-4 py-3 text-slate-600">${r[3]}</td><td class="px-4 py-3 font-bold text-slate-800">${r[4]}</td><td class="px-4 py-3">${badge(r[5],`bg-${r[6]}-100 text-${r[6]}-700`)}</td></tr>`).join('')}
+  </tbody></table></div>`)}`;
+
+/* ---- SUPER ADMIN ---- */
+VIEWS.platform = () => `
+  ${pageHead('Platform Overview','SaaS control plane · all hospital tenants', `${btnGhost('Last 30 days','calendar')} ${btn('Onboard tenant','plus')}`)}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    ${kpi('Active tenants','48','+5','building-2','rose')}
+    ${kpi('Platform MRR','₹62.4L','+12%','indian-rupee','emerald')}
+    ${kpi('Active seats','3,910','+218','users','brand')}
+    ${kpi('Msgs / calls (30d)','4.8M','','activity','teal')}
+  </div>
+  <div class="grid lg:grid-cols-3 gap-4 mb-4">
+    <div class="lg:col-span-2">${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">MRR growth</h3><canvas id="mrrLine" height="110"></canvas></div>`)}</div>
+    <div>${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Tenants by plan</h3><canvas id="planDonut" height="200"></canvas></div>`)}</div>
+  </div>
+  ${VIEWS.tenants(true)}`;
+VIEWS.tenants = (embed) => `
+  ${embed?'':pageHead('Tenant Manager','Onboard, configure, suspend hospital customers', btn('Onboard tenant','plus'))}
+  ${card(`<div class="p-5 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold text-slate-800">Hospital tenants</h3>${badge(TENANTS.length+' total','bg-slate-100 text-slate-600')}</div>
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-100">${['Hospital','Plan','Branches','Seats','MRR','Adoption','Status',''].map(h=>`<th class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    ${TENANTS.map(t=>`<tr class="hover:bg-slate-50">
+      <td class="px-4 py-3 flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-teal-500 grid place-items-center text-white text-[10px] font-bold">${t.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div><span class="font-semibold text-slate-800">${t.name}</span></td>
+      <td class="px-4 py-3">${badge(t.plan,t.plan==='Enterprise'?'bg-violet-100 text-violet-700':t.plan==='Growth'?'bg-brand-100 text-brand-700':'bg-slate-100 text-slate-600')}</td>
+      <td class="px-4 py-3 text-slate-600">${t.branches}</td><td class="px-4 py-3 text-slate-600">${t.seats}</td><td class="px-4 py-3 font-bold text-slate-800">${t.mrr}</td>
+      <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-16 h-1.5 rounded-full bg-slate-100"><div class="h-1.5 rounded-full ${t.usage>70?'bg-emerald-500':t.usage>40?'bg-amber-400':'bg-rose-400'}" style="width:${t.usage}%"></div></div><span class="text-xs text-slate-500">${t.usage}%</span></div></td>
+      <td class="px-4 py-3">${badge(t.status,t.status==='Active'?'bg-emerald-100 text-emerald-700':t.status==='Trial'?'bg-sky-100 text-sky-700':'bg-rose-100 text-rose-700')}</td>
+      <td class="px-4 py-3"><button onclick="toast('Tenant console','Impersonation is consent‑gated & fully audited','shield','brand')" class="p-1.5 rounded-md hover:bg-slate-100 text-slate-500"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button></td>
+    </tr>`).join('')}
+    </tbody></table></div>`)}`;
+VIEWS.plans = () => `${pageHead('Plans & Billing','Subscription tiers, quotas & platform invoicing', btn('Create plan','plus'))}
+  <div class="grid md:grid-cols-3 gap-4">
+    ${[['Starter','₹35,000','/mo','1 branch · 15 seats',['Lead CRM core','Omnichannel capture','Basic reports','Email support'],'slate'],
+       ['Growth','₹1,10,000','/mo','3 branches · 60 seats',['Everything in Starter','Telephony + automation','Attribution models','TPA / billing sync'],'brand'],
+       ['Enterprise','Custom','','Unlimited · SSO · dedicated',['Everything in Growth','ABDM + AI insights','Dedicated DB option','24×7 + CSM'],'violet']]
+      .map((p,i)=>`<div class="bg-white rounded-2xl border ${i===1?'border-brand-400 ring-2 ring-brand-200':'border-slate-200'} p-6 relative">
+        ${i===1?'<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-600 text-white text-[10px] font-bold px-3 py-1 rounded-full">POPULAR</div>':''}
+        <div class="text-sm font-bold text-${p[5]==='slate'?'slate':p[5]}-700">${p[0]}</div>
+        <div class="mt-2"><span class="text-3xl font-extrabold text-slate-900">${p[1]}</span><span class="text-sm text-slate-500">${p[2]}</span></div>
+        <div class="text-xs text-slate-500 mt-1">${p[3]}</div>
+        <ul class="mt-4 space-y-2">${p[4].map(f=>`<li class="flex items-center gap-2 text-sm text-slate-600"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>${f}</li>`).join('')}</ul>
+        <button class="mt-5 w-full py-2.5 rounded-lg font-semibold text-sm ${i===1?'bg-brand-600 text-white':'bg-slate-100 text-slate-700'}">Edit plan</button>
+      </div>`).join('')}
+  </div>`;
+VIEWS.flags = () => `${pageHead('Feature Flags','Per‑tenant module & beta entitlements','')}
+  ${card(`<div class="divide-y divide-slate-100">
+    ${[['AI Growth Insights (LLM)','Beta','Apollo, Medanta',true],['ABDM / ABHA linking','GA','PMJAY tenants',true],['Predictive lead scoring','Beta','Apollo',true],['Patient mini‑portal','Alpha','—',false],['Data‑driven attribution','Beta','Medanta',true],['Dedicated‑DB isolation','GA','Enterprise',true]]
+      .map(f=>`<div class="flex items-center gap-3 px-5 py-3.5"><div class="flex-1"><div class="text-sm font-semibold text-slate-800 flex items-center gap-2">${f[0]} ${badge(f[1],f[1]==='GA'?'bg-emerald-100 text-emerald-700':f[1]==='Beta'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600')}</div><div class="text-xs text-slate-500 mt-0.5">Enabled for: ${f[2]}</div></div>
+      <div class="w-11 h-6 rounded-full ${f[3]?'bg-brand-600':'bg-slate-200'} relative cursor-pointer"><div class="w-5 h-5 bg-white rounded-full absolute top-0.5 ${f[3]?'right-0.5':'left-0.5'} shadow"></div></div></div>`).join('')}
+  </div>`)}`;
+VIEWS.gusage = () => `${pageHead('Global Usage','Cross‑tenant adoption, volume & reliability','')}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">${kpi('API calls (24h)','12.4M','','activity','brand')}${kpi('Messages sent (30d)','2.1M','','message-circle','teal')}${kpi('Call minutes (30d)','684K','','phone','emerald')}${kpi('Error rate','0.04%','-0.01pp','alert-triangle','amber')}</div>
+  ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Platform volume (90d)</h3><canvas id="usageLine" height="100"></canvas></div>`)}`;
+VIEWS.paudit = () => VIEWS.audit();
+
+/* ---- Settings / users / integrations / consent / audit ---- */
+VIEWS.settings = () => `${pageHead('Tenant Settings','Organisation, branches, branding & policies','')}
+  <div class="grid lg:grid-cols-2 gap-4">
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-4">Organisation</h3>
+      ${[['Hospital name','Apollo Care Group'],['Primary region','AWS ap‑south‑1 (Mumbai)'],['Default currency','₹ INR (GST enabled)'],['Languages','English, हिन्दी, తెలుగు']].map(r=>`<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0"><span class="text-sm text-slate-500">${r[0]}</span><span class="text-sm font-semibold text-slate-800">${r[1]}</span></div>`).join('')}</div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-4">Branches (7)</h3>
+      ${['Jubilee Hills','Banjara Hills','Secunderabad','Kondapur','Gachibowli','Kukatpally','LB Nagar'].map(b=>`<div class="flex items-center gap-2 py-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-teal-600"></i><span class="text-sm text-slate-700">${b}</span></div>`).join('')}</div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-4">Data masking policy</h3>
+      ${[['Mask phone for agents',true],['Mask email for agents',true],['Gated reveal (audited)',true],['Export watermarking',true]].map(r=>`<div class="flex items-center justify-between py-2"><span class="text-sm text-slate-600">${r[0]}</span><div class="w-11 h-6 rounded-full ${r[1]?'bg-brand-600':'bg-slate-200'} relative"><div class="w-5 h-5 bg-white rounded-full absolute top-0.5 ${r[1]?'right-0.5':'left-0.5'} shadow"></div></div></div>`).join('')}</div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-4">Data retention (DPDP)</h3>
+      ${[['Lead inactivity purge','24 months'],['Pre‑erasure notice','48 hours'],['Audit log retention','7 years'],['Recording retention','12 months']].map(r=>`<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0"><span class="text-sm text-slate-500">${r[0]}</span><span class="text-sm font-semibold text-slate-800">${r[1]}</span></div>`).join('')}</div>`)}
+  </div>`;
+VIEWS.users = () => `${pageHead('Users & Roles','RBAC · agents see only their own leads', btn('Invite user','user-plus'))}
+  ${card(`<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500 border-b border-slate-100">${['User','Role','Branch','Leads visible','PII access','Status'].map(h=>`<th class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100">
+    ${[['Priya Sharma','Relationship Mgr','Jubilee Hills','Own only','Masked','Active','emerald'],['Arjun Mehta','Relationship Mgr','Banjara Hills','Own only','Masked','Active','emerald'],['Kavita Rao','Ops Manager','All','Branch','Partial','Active','emerald'],['Rahul Verma','Marketing','All','Aggregate','None','Active','emerald'],['Dr. Mehta','Physician','Jubilee Hills','Own patients','Partial','Active','emerald'],['Sneha P','Billing','All','Billing scope','Partial','Invited','amber']]
+      .map(r=>`<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-semibold text-slate-800">${r[0]}</td><td class="px-4 py-3 text-slate-600">${r[1]}</td><td class="px-4 py-3 text-slate-600">${r[2]}</td><td class="px-4 py-3">${badge(r[3],'bg-slate-100 text-slate-600')}</td><td class="px-4 py-3">${badge(r[4],r[4]==='Masked'||r[4]==='None'?'bg-slate-100 text-slate-600':'bg-amber-100 text-amber-700')}</td><td class="px-4 py-3">${badge(r[5],`bg-${r[6]}-100 text-${r[6]}-700`)}</td></tr>`).join('')}
+  </tbody></table></div>`)}`;
+VIEWS.integrations = () => `${pageHead('Integrations','Telephony, messaging, HIS, ads & payments','')}
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+    ${[['Tata Smartflo','phone','Telephony · click‑to‑call + webhooks','Connected','teal'],['WhatsApp Cloud API','message-circle','Meta · templates approved','Connected','emerald'],['DLT SMS Gateway','mail','TRAI registered · 24 templates','Connected','emerald'],['HIS (FHIR/HL7)','hospital','Patient + billing sync','Connected','teal'],['Google Ads','megaphone','Cost ingestion for ROAS','Connected','brand'],['Meta Ads','megaphone','Lead forms + spend','Connected','brand'],['ABDM / ABHA','badge-check','HFR/HPR + ABHA linking','Setup','amber'],['Razorpay','credit-card','Payments + reconciliation','Connected','sky'],['Claude API','sparkles','Growth insights (aggregated)','Connected','violet']]
+      .map(s=>`<div class="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-md transition">
+        <div class="flex items-center justify-between"><div class="w-10 h-10 rounded-xl bg-${s[4]}-50 grid place-items-center"><i data-lucide="${s[1]}" class="w-5 h-5 text-${s[4]}-600"></i></div>${badge(s[3],s[3]==='Connected'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700')}</div>
+        <div class="font-bold text-slate-800 mt-3">${s[0]}</div><div class="text-xs text-slate-500 mt-0.5">${s[2]}</div>
+        <button class="mt-3 text-xs font-semibold text-brand-600 flex items-center gap-1">Configure <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+      </div>`).join('')}
+  </div>`;
+VIEWS.consent = () => `${pageHead('Consent & Compliance','DPDP · TRAI‑DLT · WhatsApp · data‑principal rights','')}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">${kpi('Consented contacts','94%','','shield-check','emerald')}${kpi('DND‑suppressed sends','1,204','','ban','amber')}${kpi('Erasure requests','6','','trash-2','rose')}${kpi('Breach incidents','0','','alert-octagon','teal')}</div>
+  <div class="grid lg:grid-cols-2 gap-4">
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Channel‑level consent ledger</h3>
+      <div class="space-y-2">${[['WhatsApp','88%','emerald'],['SMS Promotional','71%','teal'],['SMS Transactional','99%','emerald'],['Voice','94%','emerald'],['Email','62%','amber']].map(c=>`<div><div class="flex justify-between text-xs mb-1"><span class="text-slate-600">${c[0]}</span><span class="font-semibold text-slate-700">${c[1]} opt‑in</span></div><div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-${c[2]}-500" style="width:${c[1]}"></div></div></div>`).join('')}</div></div>`)}
+    ${card(`<div class="p-5"><h3 class="font-bold text-slate-800 mb-3">Data‑principal rights queue (DPDP)</h3>
+      <div class="divide-y divide-slate-100">${[['Access request','Rajesh Kumar','In SLA · 2d left','sky'],['Erasure request','Old lead #1842','Notice sent (48h)','amber'],['Correction','Sunita Reddy','Completed','emerald'],['Grievance','Anonymous','Under review','rose']].map(r=>`<div class="flex items-center gap-3 py-2.5"><div class="w-8 h-8 rounded-lg bg-${r[3]}-50 grid place-items-center"><i data-lucide="user-check" class="w-4 h-4 text-${r[3]}-600"></i></div><div class="flex-1"><div class="text-sm font-semibold text-slate-800">${r[0]}</div><div class="text-xs text-slate-500">${r[1]}</div></div>${badge(r[2],`bg-${r[3]}-100 text-${r[3]}-700`)}</div>`).join('')}</div></div>`)}
+  </div>`;
+VIEWS.audit = () => `${pageHead('Audit Log','Immutable ledger of every action on protected data', btnGhost('Export','download'))}
+  ${card(`<div class="divide-y divide-slate-100">
+    ${[['eye','View patient PII','Priya S revealed phone for L‑2041','12:42','brand'],['download','Export requested','Rahul V exported campaign report (watermarked)','12:31','amber'],['edit','Status change','Arjun M moved L‑2034 → Appointment','12:18','sky'],['settings','Config change','Admin updated masking policy','11:50','violet'],['merge','Records merged','Golden‑record merge L‑1990 ← L‑2200 (audited)','11:22','teal'],['shield','Impersonation','Support logged in as Apollo admin (consented)','10:05','rose']]
+      .map(r=>`<div class="flex items-center gap-3 px-5 py-3"><div class="w-8 h-8 rounded-lg bg-${r[4]}-50 grid place-items-center"><i data-lucide="${r[0]}" class="w-4 h-4 text-${r[4]}-600"></i></div><div class="flex-1"><div class="text-sm font-semibold text-slate-800">${r[1]}</div><div class="text-xs text-slate-500">${r[2]}</div></div><span class="text-xs text-slate-400 tabular-nums">${r[3]}</span></div>`).join('')}
+  </div>`)}`;
+
+/* ============================ CHARTS ============================ */
+const palette={brand:'#6366f1',teal:'#14b8a6',emerald:'#10b981',amber:'#f59e0b',rose:'#f43f5e',sky:'#0ea5e9',violet:'#8b5cf6',slate:'#94a3b8'};
+const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:11}}},y:{grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8',font:{size:11}}}}};
+function mk(id,cfg){const el=document.getElementById(id);if(!el)return;if(el._c)el._c.destroy();el._c=new Chart(el,cfg);}
+const funnelData={labels:['Leads','Connected','Appointments','Visits','Billing'],vals:[3418,2210,742,623,298]};
+const CHARTS={
+  exec(){
+    mk('revLine',{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Revenue',data:[31,34,38,41,44,48],borderColor:palette.emerald,backgroundColor:'rgba(16,185,129,.1)',fill:true,tension:.4},{label:'Spend',data:[6,6.5,7,7.2,7.8,8.1],borderColor:palette.rose,backgroundColor:'transparent',tension:.4}]},options:baseOpts});
+    mk('srcDonut',{type:'doughnut',data:{labels:['Google','Meta','Organic','WhatsApp','Walk‑In','Referral'],datasets:[{data:[34,22,18,11,9,6],backgroundColor:[palette.brand,palette.sky,palette.teal,palette.emerald,palette.amber,palette.violet],borderWidth:0}]},options:{...baseOpts,cutout:'62%',scales:{},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:8,font:{size:10},color:'#64748b'}}}}});
+    mk('funnelBar',{type:'bar',data:{labels:funnelData.labels,datasets:[{data:funnelData.vals,backgroundColor:[palette.slate,palette.sky,palette.violet,palette.amber,palette.emerald],borderRadius:6}]},options:{...baseOpts,indexAxis:'y'}});
+    mk('deptBar',{type:'bar',data:{labels:['Ortho','Cardio','ENT','Onco','Neuro','Gen'],datasets:[{data:[68,54,21,46,33,18],backgroundColor:palette.brand,borderRadius:6}]},options:baseOpts});
+  },
+  docboard(){CHARTS.exec();},
+  roi(){
+    mk('roiBar',{type:'bar',data:{labels:['Knee_Hyd','Hip_Blr','Cardio_Mub','Dental','Brand'],datasets:[{label:'Spend',data:[50,40,30,12,18],backgroundColor:palette.rose,borderRadius:5},{label:'Revenue',data:[350,160,90,140,210],backgroundColor:palette.emerald,borderRadius:5}]},options:{...baseOpts,plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,font:{size:11}}}}}});
+  },
+  campaigns(){CHARTS.roi();},
+  attribution(){
+    mk('attrDonut',{type:'doughnut',data:{labels:['Google Ads','SMS','WhatsApp','Organic','Referral'],datasets:[{data:[42,22,14,12,10],backgroundColor:[palette.brand,palette.teal,palette.emerald,palette.slate,palette.violet],borderWidth:0}]},options:{...baseOpts,cutout:'62%',scales:{},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:8,font:{size:10},color:'#64748b'}}}}});
+  },
+  ar(){CHARTS.attribution();},
+  reports(){
+    mk('trendLine',{type:'line',data:{labels:['1','5','10','15','20','25','30'],datasets:[{data:[88,102,96,128,141,119,134],borderColor:palette.brand,backgroundColor:'rgba(99,102,241,.1)',fill:true,tension:.4}]},options:baseOpts});
+    mk('nrDonut',{type:'doughnut',data:{labels:['New','Repeat'],datasets:[{data:[62,38],backgroundColor:[palette.brand,palette.amber],borderWidth:0}]},options:{...baseOpts,cutout:'66%',scales:{},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:8,font:{size:10}}}}}});
+    mk('funnelBar2',{type:'bar',data:{labels:funnelData.labels,datasets:[{data:funnelData.vals,backgroundColor:[palette.slate,palette.sky,palette.violet,palette.amber,palette.emerald],borderRadius:6}]},options:{...baseOpts,indexAxis:'y'}});
+    mk('docBar',{type:'bar',data:{labels:['Dr.Mehta','Dr.Rao','Dr.Iyer','Dr.Das','Dr.Sen'],datasets:[{data:[42,38,16,24,19],backgroundColor:palette.teal,borderRadius:6}]},options:baseOpts});
+  },
+  cohort(){},
+  workspace(){mk('rmFunnel',{type:'bar',data:{labels:['Lead','Conn','Appt','Visit','Bill'],datasets:[{data:[34,22,9,7,4],backgroundColor:[palette.slate,palette.sky,palette.violet,palette.amber,palette.emerald],borderRadius:5}]},options:{...baseOpts,indexAxis:'y'}});},
+  platform(){
+    mk('mrrLine',{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{data:[44,48,51,55,59,62],borderColor:palette.emerald,backgroundColor:'rgba(16,185,129,.12)',fill:true,tension:.4}]},options:baseOpts});
+    mk('planDonut',{type:'doughnut',data:{labels:['Enterprise','Growth','Starter','Trial'],datasets:[{data:[14,21,8,5],backgroundColor:[palette.violet,palette.brand,palette.slate,palette.sky],borderWidth:0}]},options:{...baseOpts,cutout:'62%',scales:{},plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:8,font:{size:10}}}}}});
+  },
+  gusage(){mk('usageLine',{type:'line',data:{labels:Array.from({length:12},(_,i)=>'W'+(i+1)),datasets:[{label:'Msgs',data:[120,140,135,160,180,175,200,220,210,240,260,280],borderColor:palette.teal,backgroundColor:'rgba(20,184,166,.1)',fill:true,tension:.4},{label:'Calls',data:[80,85,90,88,95,100,110,108,120,130,128,140],borderColor:palette.brand,backgroundColor:'transparent',tension:.4}]},options:{...baseOpts,plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,font:{size:11}}}}}});}
+};
+
+/* init */
+renderRoleGrid();
+icons();
+document.addEventListener('click',e=>{ if(!e.target.closest('#notifPanel') && !e.target.closest('button[onclick="toggleNotif()"]')){const p=$('#notifPanel'); if(p && !p.classList.contains('hidden')) p.classList.add('hidden');}});
+</script>
+</body>
+</html>

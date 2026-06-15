@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Vercel
+.vercel/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Temp extraction artifacts
+_brd_*.txt
+
+# Machine-local Claude Code settings
+.claude/settings.local.json
